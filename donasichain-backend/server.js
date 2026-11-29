@@ -12,10 +12,22 @@ const adminRoutes = require("./routes/admin.routes");
 const voluntaryRoutes = require("./routes/voluntary.routes");
 const { startScheduler } = require("./scheduler");
 
+const { handleWebhook } = require("./controllers/donation.controller");
+const { handleVoluntaryWebhook } = require("./controllers/voluntary.controller");
+
 const app = express();
 
 app.use(cors());
 app.use(express.json());
+
+// Webhook universal — handle semua notifikasi Midtrans
+app.post("/api/webhook", (req, res) => {
+  const orderId = req.body?.order_id || "";
+  if (orderId.startsWith("VOLUNTARY-")) {
+    return handleVoluntaryWebhook(req, res);
+  }
+  return handleWebhook(req, res);
+});
 
 // Routes
 app.use("/api/auth", authRoutes);

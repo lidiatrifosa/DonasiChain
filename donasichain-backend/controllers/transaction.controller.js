@@ -83,7 +83,8 @@ async function getAllTransactionsAdmin(req, res) {
     }
 
     const [transactions] = await db.query(
-      `SELECT d.id, d.order_id, d.amount, d.payment_status, d.payment_method,
+      `SELECT d.id, d.order_id, d.amount, d.platform_fee_amount, d.net_amount,
+              d.payment_status, d.payment_method,
               d.midtrans_transaction_id, d.blockchain_tx_hash, d.blockchain_status,
               d.created_at, d.updated_at,
               u.name AS donor_name, u.email AS donor_email,

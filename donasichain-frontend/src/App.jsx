@@ -16,6 +16,15 @@ import EditKampanye from './pages/EditKampanye';
 import KelolaKampanye from './pages/KelolaKampanye';
 import VoluntaryDonation from './pages/VoluntaryDonation';
 import VoluntaryStatus from './pages/VoluntaryStatus';
+import AdminDashboard from './pages/AdminDashboard';
+
+import { useAuth } from './context/AuthContext';
+
+function DashboardRouter() {
+  const { user } = useAuth();
+  if (user?.role === 'admin') return <AdminDashboard />;
+  return <Dashboard />;
+}
 
 export default function App() {
   return (
@@ -56,7 +65,9 @@ export default function App() {
                 <ProtectedRoute><VoluntaryStatus /></ProtectedRoute>
               } />
               <Route path="/dashboard" element={
-                <ProtectedRoute><Dashboard /></ProtectedRoute>
+                <ProtectedRoute>
+                  <DashboardRouter />
+                </ProtectedRoute>
               } />
             </Routes>
           </main>

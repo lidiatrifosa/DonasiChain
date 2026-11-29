@@ -7,6 +7,7 @@ const {
   isFinalPaymentStatus,
   applySnapTokenVisibility,
   webhookAmountMatchesDb,
+  calculatePlatformFee,
 } = require("../utils/payment.helpers");
 
 const snap = new midtransClient.Snap({
@@ -95,9 +96,9 @@ async function createDonation(req, res) {
 async function handleWebhook(req, res) {
   const notification = req.body;
 
-  if (!verifyWebhookSignature(notification, process.env.MIDTRANS_SERVER_KEY)) {
+  if (!verifyWebhookSignature(notification, process.env.MIDTRANS_SIGNATURE_KEY || process.env.MIDTRANS_SERVER_KEY)) {
     console.warn(`Webhook: signature tidak valid. order_id=${notification.order_id}`);
-    return res.status(403).json({ success: false, message: "Signature tidak valid." });
+    return res.status(200).json({ success: false, message: "Signature tidak valid." });
   }
 
   const { order_id, transaction_status, fraud_status, payment_type, transaction_id } = notification;
@@ -140,6 +141,15 @@ async function handleWebhook(req, res) {
     );
 
     if (newPaymentStatus === "success") {
+      // Hitung platform fee (pencatatan akuntansi — belum ada pemisahan dana nyata)
+      const { platformFee, netAmount } = calculatePlatformFee(donation.amount);
+      await conn.query(
+        `UPDATE donations
+         SET platform_fee_amount = ?, net_amount = ?
+         WHERE order_id = ?`,
+        [platformFee, netAmount, order_id]
+      );
+
       await conn.query(
         "UPDATE campaigns SET collected_amount = collected_amount + ? WHERE id = ?",
         [donation.amount, donation.campaign_id]
@@ -242,7 +252,8 @@ async function getDonationById(req, res) {
 async function getDonationStatusByOrderId(req, res) {
   try {
     const [rows] = await db.query(
-      `SELECT d.order_id, d.amount, d.payment_status, d.payment_method,
+      `SELECT d.order_id, d.amount, d.platform_fee_amount, d.net_amount,
+              d.payment_status, d.payment_method,
               d.snap_token, d.blockchain_tx_hash, d.blockchain_status, d.created_at, d.updated_at,
               c.title AS campaign_title, c.id AS campaign_id
        FROM donations d

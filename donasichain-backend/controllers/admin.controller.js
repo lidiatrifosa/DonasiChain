@@ -70,7 +70,9 @@ async function getDashboardStats(req, res) {
          SUM(payment_status = 'pending') AS pending_donations,
          SUM(payment_status = 'failed') AS failed_donations,
          SUM(payment_status = 'expired') AS expired_donations,
-         COALESCE(SUM(CASE WHEN payment_status = 'success' THEN amount ELSE 0 END), 0) AS total_collected
+         COALESCE(SUM(CASE WHEN payment_status = 'success' THEN amount ELSE 0 END), 0) AS total_bruto,
+         COALESCE(SUM(CASE WHEN payment_status = 'success' THEN platform_fee_amount ELSE 0 END), 0) AS total_platform_fee,
+         COALESCE(SUM(CASE WHEN payment_status = 'success' THEN net_amount ELSE 0 END), 0) AS total_net_kampanye
        FROM donations`
     );
 

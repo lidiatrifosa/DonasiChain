@@ -263,10 +263,40 @@ export default function DonasiPage() {
               <p className={styles.charCount}>{pesan.length}/300</p>
             </div>
 
+            {/* Rincian fee — tampil hanya jika nominal valid */}
+            {nominal && parseInt(nominal) >= 10000 && (() => {
+              const bruto = parseInt(nominal);
+              const fee = Math.round(bruto * 0.05);
+              const net = bruto - fee;
+              return (
+                <div style={{
+                  background: '#f9fafb', border: '1px solid #e5e7eb',
+                  borderRadius: '10px', padding: '1rem',
+                  fontSize: '0.85rem', color: '#374151',
+                }}>
+                  <p style={{ margin: '0 0 0.5rem', fontWeight: 700, color: '#111827' }}>Rincian Pembayaran</p>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.3rem' }}>
+                    <span>Nominal donasi</span>
+                    <span>{formatRupiah(bruto)}</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.3rem', color: '#6b7280' }}>
+                    <span>Biaya admin platform (5%)</span>
+                    <span>{formatRupiah(fee)}</span>
+                  </div>
+                  <div style={{ borderTop: '1px solid #e5e7eb', paddingTop: '0.4rem', display: 'flex', justifyContent: 'space-between', fontWeight: 700, color: '#16a34a' }}>
+                    <span>Dana bersih ke kampanye</span>
+                    <span>{formatRupiah(net)}</span>
+                  </div>
+                  <p style={{ margin: '0.5rem 0 0', fontSize: '0.75rem', color: '#9ca3af' }}>
+                    Total yang kamu bayar tetap {formatRupiah(bruto)}. Biaya admin digunakan untuk operasional platform.
+                  </p>
+                </div>
+              );
+            })()}
+
             <button type="submit" className={styles.btnSubmit} disabled={submitting}>
               {submitting ? 'Memproses...' : `Donasi ${nominal && parseInt(nominal) >= 10000 ? formatRupiah(parseInt(nominal)) : ''}`}
-            </button>
-          </form>
+            </button>          </form>
         </div>
       </div>
     </div>

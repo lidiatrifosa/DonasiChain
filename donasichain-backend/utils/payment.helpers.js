@@ -56,4 +56,20 @@ module.exports = {
   isFinalPaymentStatus,
   applySnapTokenVisibility,
   webhookAmountMatchesDb,
+  calculatePlatformFee,
 };
+
+/**
+ * Hitung platform fee dan net amount dari nominal bruto.
+ * Fee hanya untuk donasi kampanye, bukan donasi sukarela.
+ * Ini adalah pencatatan akuntansi — belum ada mekanisme pemisahan dana nyata.
+ * @param {number} amount - Nominal bruto dalam Rupiah
+ * @param {number} feePercent - Persentase fee (default dari env)
+ * @returns {{ platformFee: number, netAmount: number }}
+ */
+function calculatePlatformFee(amount, feePercent) {
+  const pct = feePercent ?? parseFloat(process.env.PLATFORM_FEE_PERCENT || "5");
+  const platformFee = Math.round(amount * pct / 100);
+  const netAmount = amount - platformFee;
+  return { platformFee, netAmount };
+}

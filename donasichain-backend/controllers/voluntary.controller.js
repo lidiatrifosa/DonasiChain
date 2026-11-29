@@ -114,7 +114,7 @@ async function handleVoluntaryWebhook(req, res) {
     return res.status(200).json({ success: false, message: "Bukan order voluntary." });
   }
 
-  if (!verifyWebhookSignature(notification, process.env.MIDTRANS_SERVER_KEY)) {
+  if (!verifyWebhookSignature(notification, process.env.MIDTRANS_SIGNATURE_KEY || process.env.MIDTRANS_SERVER_KEY)) {
     console.warn(`VoluntaryWebhook: signature tidak valid. order_id=${notification.order_id}`);
     return res.status(403).json({ success: false, message: "Signature tidak valid." });
   }

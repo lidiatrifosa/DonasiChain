@@ -99,9 +99,25 @@ export default function TransactionStatus() {
             </Link>
           </div>
           <div className={styles.infoItem}>
-            <span className={styles.infoLabel}>Nominal</span>
+            <span className={styles.infoLabel}>Nominal Donasi</span>
             <span className={styles.infoValue}>{formatRupiah(data.amount)}</span>
           </div>
+          {data.payment_status === 'success' && data.platform_fee_amount > 0 && (
+            <>
+              <div className={styles.infoItem}>
+                <span className={styles.infoLabel}>Biaya Admin (5%)</span>
+                <span className={styles.infoValue} style={{ color: '#6b7280' }}>
+                  {formatRupiah(data.platform_fee_amount)}
+                </span>
+              </div>
+              <div className={styles.infoItem}>
+                <span className={styles.infoLabel}>Dana Bersih ke Kampanye</span>
+                <span className={styles.infoValue} style={{ color: '#16a34a', fontWeight: 700 }}>
+                  {formatRupiah(data.net_amount)}
+                </span>
+              </div>
+            </>
+          )}
           {data.payment_method && (
             <div className={styles.infoItem}>
               <span className={styles.infoLabel}>Metode Pembayaran</span>
