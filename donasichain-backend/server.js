@@ -23,6 +23,17 @@ if (jwtSecret.length < 32) {
 }
 
 app.disable("x-powered-by");
+
+// Webhook Midtrans — HARUS sebelum CORS middleware
+// Midtrans tidak kirim Origin header (server-to-server), bypass CORS
+app.post("/api/webhook", express.json({ limit: "20kb" }), (req, res) => {
+  const orderId = req.body?.order_id || "";
+  if (orderId.startsWith("VOLUNTARY-")) {
+    return handleVoluntaryWebhook(req, res);
+  }
+  return handleWebhook(req, res);
+});
+
 const allowedOrigins = new Set(
   (process.env.CLIENT_ORIGINS || "http://localhost:5173,http://127.0.0.1:5173")
     .split(",")
@@ -39,19 +50,6 @@ app.use(cors({
   allowedHeaders: ["Content-Type", "Authorization"],
 }));
 app.use(express.json({ limit: "20kb" }));
-
-// Webhook universal — handle semua notifikasi Midtrans
-// Bypass CORS untuk server-to-server call dari Midtrans (tidak ada Origin header)
-app.post("/api/webhook", (req, res, next) => {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  next();
-}, (req, res) => {
-  const orderId = req.body?.order_id || "";
-  if (orderId.startsWith("VOLUNTARY-")) {
-    return handleVoluntaryWebhook(req, res);
-  }
-  return handleWebhook(req, res);
-});
 
 // Routes
 app.use("/api/auth", authRoutes);
