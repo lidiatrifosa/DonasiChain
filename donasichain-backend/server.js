@@ -17,8 +17,28 @@ const { handleVoluntaryWebhook } = require("./controllers/voluntary.controller")
 
 const app = express();
 
-app.use(cors());
-app.use(express.json());
+const jwtSecret = process.env.JWT_SECRET || "";
+if (jwtSecret.length < 32) {
+  throw new Error("JWT_SECRET wajib diisi dengan minimal 32 karakter.");
+}
+
+app.disable("x-powered-by");
+const allowedOrigins = new Set(
+  (process.env.CLIENT_ORIGINS || "http://localhost:5173,http://127.0.0.1:5173")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean)
+);
+
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.has(origin)) return callback(null, true);
+    return callback(new Error("Origin tidak diizinkan."));
+  },
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+}));
+app.use(express.json({ limit: "20kb" }));
 
 // Webhook universal — handle semua notifikasi Midtrans
 app.post("/api/webhook", (req, res) => {
@@ -49,6 +69,9 @@ app.use((req, res) => {
 
 // Global error handler
 app.use((err, req, res, next) => {
+  if (err.message === "Origin tidak diizinkan.") {
+    return res.status(403).json({ success: false, message: "Origin tidak diizinkan." });
+  }
   console.error("Unhandled error:", err);
   res.status(500).json({ success: false, message: "Terjadi kesalahan server." });
 });

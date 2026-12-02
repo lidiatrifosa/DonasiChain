@@ -72,12 +72,11 @@ async function runUnitTests() {
 
   header("U2 · Format order_id [UNIT]");
 
-  const worstCase = "DONASI-4294967295-4294967295-1700000000000";
-  check("order_id worst-case ≤ 50 karakter (batas Midtrans)",
-    worstCase.length <= 50,
-    `Panjang: ${worstCase.length} karakter`);
+  const example = `DONASI-${crypto.randomBytes(16).toString("hex")}`;
+  check("order_id acak memenuhi batas 50 karakter Midtrans",
+    example.length <= 50,
+    `Panjang: ${example.length} karakter`);
 
-  const example = `DONASI-1-5-${Date.now()}`;
   check("order_id hanya mengandung karakter yang diizinkan Midtrans (alfanumerik, dash)",
     /^[A-Za-z0-9\-_~.]+$/.test(example),
     example);

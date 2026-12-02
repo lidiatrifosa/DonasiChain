@@ -3,10 +3,23 @@
 const crypto = require("crypto");
 
 function verifyWebhookSignature(notification, serverKey) {
+  if (
+    !notification ||
+    typeof serverKey !== "string" ||
+    serverKey.length === 0 ||
+    typeof notification.order_id !== "string" ||
+    typeof notification.status_code !== "string" ||
+    typeof notification.gross_amount !== "string" ||
+    typeof notification.signature_key !== "string" ||
+    !/^[a-f\d]{128}$/i.test(notification.signature_key)
+  ) {
+    return false;
+  }
+
   const raw = notification.order_id + notification.status_code + notification.gross_amount + serverKey;
-  const expected = crypto.createHash("sha512").update(raw).digest("hex");
-  const received = String(notification.signature_key || "").padStart(128, "0");
-  return received === expected;
+  const expected = crypto.createHash("sha512").update(raw).digest();
+  const received = Buffer.from(notification.signature_key, "hex");
+  return crypto.timingSafeEqual(received, expected);
 }
 
 function mapMidtransStatus(transaction_status, fraud_status) {

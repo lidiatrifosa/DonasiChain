@@ -17,7 +17,7 @@ import KelolaKampanye from './pages/KelolaKampanye';
 import VoluntaryDonation from './pages/VoluntaryDonation';
 import VoluntaryStatus from './pages/VoluntaryStatus';
 import AdminDashboard from './pages/AdminDashboard';
-
+import AdminPanel from './pages/AdminPanel';
 import { useAuth } from './context/AuthContext';
 
 function DashboardRouter() {
@@ -68,6 +68,9 @@ export default function App() {
                 <ProtectedRoute>
                   <DashboardRouter />
                 </ProtectedRoute>
+              } />
+              <Route path="/admin" element={
+                <ProtectedRoute requiredRole="admin"><AdminPanel /></ProtectedRoute>
               } />
             </Routes>
           </main>

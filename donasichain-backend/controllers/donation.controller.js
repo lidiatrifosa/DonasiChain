@@ -1,4 +1,5 @@
 const midtransClient = require("midtrans-client");
+const crypto = require("crypto");
 const db = require("../config/db");
 const { recordDonationOnChain } = require("../config/blockchain");
 const {
@@ -39,7 +40,7 @@ async function createDonation(req, res) {
       return res.status(400).json({ success: false, message: "Kampanye tidak menerima donasi saat ini." });
     }
 
-    const order_id = `DONASI-${campaign_id}-${req.user.id}-${Date.now()}`;
+    const order_id = `DONASI-${crypto.randomBytes(16).toString("hex")}`;
 
     const [users] = await conn.query("SELECT name, email FROM users WHERE id = ?", [req.user.id]);
     const user = users[0];
@@ -63,7 +64,29 @@ async function createDonation(req, res) {
       ],
     };
 
-    const transaction = await snap.createTransaction(midtransParam);
+    let transaction;
+    try {
+      transaction = await snap.createTransaction(midtransParam);
+    } catch (gatewayError) {
+      await conn.rollback();
+
+      if (Number(gatewayError.httpStatusCode) === 401) {
+        console.error("createDonation: Midtrans Sandbox menolak kredensial (401).");
+        return res.status(503).json({
+          success: false,
+          message: "Pembayaran belum tersedia: konfigurasi Midtrans Sandbox ditolak. Admin perlu memeriksa kredensial Sandbox.",
+        });
+      }
+
+      console.error("createDonation: Midtrans gagal membuat transaksi:", {
+        status: gatewayError.httpStatusCode || null,
+        code: gatewayError.code || null,
+      });
+      return res.status(502).json({
+        success: false,
+        message: "Layanan pembayaran sedang bermasalah. Coba lagi beberapa saat.",
+      });
+    }
 
     const [result] = await conn.query(
       `INSERT INTO donations (campaign_id, user_id, order_id, amount, snap_token, message)

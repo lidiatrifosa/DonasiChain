@@ -162,8 +162,8 @@ export default function CampaignDetail() {
               <div>
                 <h3 className={styles.blockchainVerifyTitle}>Transparansi Blockchain</h3>
                 <p className={styles.blockchainVerifySubtitle}>
-                  Donasi yang sudah dikonfirmasi dicatat sebagai bukti permanen di Ethereum Sepolia.
-                  Blockchain menyimpan catatan transaksi, sedangkan pembayaran diproses oleh Midtrans.
+                  Donasi yang dikonfirmasi Midtrans dicatat di Ethereum Sepolia sebagai bukti teknis.
+                  Sepolia adalah testnet; kontrak dapat memuat transaksi simulasi dan bukan bukti transfer dana nyata.
                 </p>
               </div>
             </div>

@@ -37,6 +37,9 @@ export default function Navbar() {
         <Link to="/donasi-sukarela" onClick={() => setMenuOpen(false)}>Donasi Sukarela</Link>
         {user ? (
           <>
+            {user.role === 'admin' && (
+              <Link to="/admin" onClick={() => setMenuOpen(false)}>Admin</Link>
+            )}
             <Link to="/dashboard" onClick={() => setMenuOpen(false)}>Dashboard</Link>
             <button onClick={handleLogout} className={styles.btnLogout}>
               Keluar

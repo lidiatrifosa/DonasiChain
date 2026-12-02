@@ -140,8 +140,8 @@ export default function TransactionStatus() {
             <div>
               <p className={styles.blockchainTitle}>Bukti di Blockchain</p>
               <p className={styles.blockchainIntro}>
-                Blockchain menyimpan bukti pencatatan donasi. Pembayaran tetap dikonfirmasi
-                melalui status pembayaran di atas.
+                Blockchain menyimpan bukti pencatatan, sedangkan pembayaran dikonfirmasi Midtrans.
+                Sepolia adalah testnet; riwayat kontrak dapat memuat transaksi simulasi dan bukan bukti transfer dana nyata.
               </p>
             </div>
             <BlockchainBadge

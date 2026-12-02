@@ -58,8 +58,11 @@ router.patch(
   authorize("admin"),
   [
     param("id").isInt().withMessage("ID tidak valid."),
-    body("approved").isBoolean().withMessage("Field 'approved' harus boolean."),
-    body("contract_address").optional().isLength({ min: 42, max: 42 }).withMessage("Alamat contract tidak valid."),
+    body("approved").isBoolean({ strict: true }).withMessage("Field 'approved' harus boolean."),
+    body("contract_address")
+      .optional({ values: "falsy" })
+      .matches(/^0x[a-fA-F0-9]{40}$/)
+      .withMessage("Alamat contract tidak valid."),
   ],
   validate,
   approveCampaign
@@ -74,6 +77,7 @@ router.patch(
     body("status")
       .isIn(["active", "extended", "target_reached", "released", "ended"])
       .withMessage("Status tidak valid."),
+    body("note").optional().trim().isLength({ max: 500 }).withMessage("Catatan maksimal 500 karakter."),
   ],
   validate,
   updateCampaignStatus

@@ -145,9 +145,16 @@ async function approveCampaign(req, res) {
       return res.status(404).json({ success: false, message: "Kampanye tidak ditemukan." });
     }
 
-    if (approved) {
-      const campaign = rows[0];
+    const campaign = rows[0];
+    if (Boolean(campaign.is_approved) === approved) {
+      await conn.rollback();
+      return res.status(200).json({
+        success: true,
+        message: approved ? "Kampanye sudah disetujui." : "Kampanye memang belum disetujui.",
+      });
+    }
 
+    if (approved) {
       await conn.query(
         "UPDATE campaigns SET is_approved = TRUE, contract_address = ? WHERE id = ?",
         [contract_address || null, req.params.id]
@@ -226,6 +233,14 @@ async function updateCampaignStatus(req, res) {
 
     const campaign = rows[0];
     const oldStatus = campaign.status;
+
+    if (oldStatus === status) {
+      await conn.rollback();
+      return res.status(200).json({
+        success: true,
+        message: "Status kampanye sudah sesuai.",
+      });
+    }
 
     let extraUpdate = "";
     const extraParams = [];
@@ -347,7 +362,7 @@ async function getMyCampaigns(req, res) {
 async function getAllCampaignsAdmin(req, res) {
   try {
     const [campaigns] = await db.query(
-      `SELECT c.id, c.title, c.target_amount, c.collected_amount, c.deadline,
+      `SELECT c.id, c.title, c.description, c.target_amount, c.collected_amount, c.deadline,
               c.status, c.is_approved, c.created_at, u.name AS fundraiser_name, u.email AS fundraiser_email
        FROM campaigns c
        JOIN users u ON c.user_id = u.id

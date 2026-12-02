@@ -13,7 +13,10 @@ router.post(
   authenticate,
   [
     body("campaign_id").isInt({ min: 1 }).withMessage("campaign_id tidak valid."),
-    body("amount").isInt({ min: 10000 }).withMessage("Nominal donasi minimal Rp 10.000."),
+    body("amount")
+      .isInt({ min: 10000, max: Number.MAX_SAFE_INTEGER })
+      .custom((value) => Number.isSafeInteger(Number(value)))
+      .withMessage("Nominal donasi harus berupa bilangan bulat yang valid."),
     body("message").optional().isLength({ max: 300 }).withMessage("Pesan maksimal 300 karakter."),
   ],
   validate,
