@@ -41,7 +41,11 @@ app.use(cors({
 app.use(express.json({ limit: "20kb" }));
 
 // Webhook universal — handle semua notifikasi Midtrans
-app.post("/api/webhook", (req, res) => {
+// Bypass CORS untuk server-to-server call dari Midtrans (tidak ada Origin header)
+app.post("/api/webhook", (req, res, next) => {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  next();
+}, (req, res) => {
   const orderId = req.body?.order_id || "";
   if (orderId.startsWith("VOLUNTARY-")) {
     return handleVoluntaryWebhook(req, res);
