@@ -92,7 +92,7 @@ export default function VoluntaryDonation() {
           </p>
 
           <div className={styles.midtransInfo}>
-            <p className={styles.midtransLabel}>🔗 Lanjutkan Pembayaran</p>
+            <p className={styles.midtransLabel}>Lanjutkan Pembayaran</p>
             <p className={styles.midtransHint}>
               Klik tombol di bawah untuk membuka halaman pembayaran Midtrans.
             </p>
@@ -135,7 +135,7 @@ export default function VoluntaryDonation() {
       <div className={styles.layout}>
         {/* Panel kiri — info platform */}
         <div className={styles.infoPanel}>
-          <div className={styles.infoBadge}>💚 Sukarela</div>
+          <div className={styles.infoBadge}>Donasi Sukarela</div>
           <h2 className={styles.infoTitle}>Dukung Pengembangan DonasiChain</h2>
           <p className={styles.infoDesc}>
             DonasiChain adalah platform donasi berbasis blockchain yang memastikan transparansi
@@ -145,21 +145,21 @@ export default function VoluntaryDonation() {
 
           <div className={styles.infoPoints}>
             <div className={styles.infoPoint}>
-              <span className={styles.infoPointIcon}>🔗</span>
+              <span className={styles.infoPointIcon}>01</span>
               <div>
                 <p className={styles.infoPointTitle}>Tercatat Transparan</p>
                 <p className={styles.infoPointDesc}>Setiap transaksi terverifikasi melalui Midtrans dengan keamanan penuh.</p>
               </div>
             </div>
             <div className={styles.infoPoint}>
-              <span className={styles.infoPointIcon}>🛡️</span>
+              <span className={styles.infoPointIcon}>02</span>
               <div>
                 <p className={styles.infoPointTitle}>Aman & Terpercaya</p>
                 <p className={styles.infoPointDesc}>Dana tidak tercampur dengan donasi kampanye manapun.</p>
               </div>
             </div>
             <div className={styles.infoPoint}>
-              <span className={styles.infoPointIcon}>💡</span>
+              <span className={styles.infoPointIcon}>03</span>
               <div>
                 <p className={styles.infoPointTitle}>Tanpa Kewajiban</p>
                 <p className={styles.infoPointDesc}>Nominal sepenuhnya bebas, mulai dari Rp 10.000.</p>

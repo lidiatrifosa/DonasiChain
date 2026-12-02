@@ -23,13 +23,12 @@
 
 .infoBadge {
   display: inline-block;
-  background: #f0fdf4;
-  color: #15803d;
-  font-size: 0.8rem;
+  background: transparent;
+  color: #6b7280;
+  font-size: 0.75rem;
   font-weight: 700;
-  padding: 0.3rem 0.75rem;
-  border-radius: 99px;
-  border: 1px solid #bbf7d0;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   margin-bottom: 1rem;
 }
 
@@ -61,8 +60,18 @@
 }
 
 .infoPointIcon {
-  font-size: 1.25rem;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
+  background: #f3f4f6;
+  border-radius: 50%;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #374151;
+  letter-spacing: 0.02em;
   margin-top: 0.1rem;
 }
 
